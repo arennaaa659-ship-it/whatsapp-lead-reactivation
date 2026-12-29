@@ -12,7 +12,7 @@ A Node.js (Express) + MySQL + WhatsApp Cloud API application for running lead re
 - `backend/services/` — Campaign sender (`campaignService.js`), webhook processor (`webhookService.js`), and WhatsApp Cloud API wrapper (`whatsappService.js`)
 - `backend/middleware/` — Session/CSRF auth (`authMiddleware.js`) and `X-Hub-Signature-256` verification (`verifyWebhookSignature.js`)
 - `backend/flows/flow.json` — WhatsApp Flow definition (`CATEGORIES` screen)
-- `backend/scripts/` — Verification scripts (`fake-webhook.js`, `test-module7.js`)
+- `backend/scripts/` — Verification and utility scripts (`fake-webhook.js`, `test-module7.js`, `test-live-mock.js`, `send-test.js`)
 - `database/schema.sql` — Base MySQL schema (`wp_lead_reactivation`)
 - `database/migrations/` — Incremental SQL migrations (`001_*.sql`, `002_*.sql`)
 - `frontend/` — Login page (`login.html`) and protected dashboard (`index.html`, `app.js`, `styles.css`)
@@ -66,6 +66,8 @@ Keep real secrets **only** in `backend/.env` (which is git-ignored). Never commi
 | `WHATSAPP_APP_SECRET` | Meta App Secret used to verify `X-Hub-Signature-256` on `POST /webhook` | `your_meta_app_secret` |
 | `FLOW_ID` | WhatsApp Flow ID created from `backend/flows/flow.json` | `your_whatsapp_flow_id` |
 | `FLOW_DRAFT` | `true` sends Flow with `mode: "draft"`; `false` uses published Flow | `true` |
+| `WHATSAPP_REQUEST_TIMEOUT_MS` | *(Optional)* HTTP timeout (ms) for live Cloud API calls (default `10000`; no auto-retry on timeout) | `10000` |
+| `TEST_RECIPIENT` | *(Optional, `scripts/send-test.js` only)* Recipient phone in E.164 digits without `+` | `15550001234` |
 | `DASHBOARD_USER` | Dashboard login username | `admin` |
 | `DASHBOARD_PASSWORD` | **Required & non-empty**; server refuses to start if blank | `your_strong_dashboard_password` |
 | `WEBHOOK_BASE_URL` | *(Optional, test scripts only)* Override target URL in `scripts/fake-webhook.js` | `http://localhost:3000` |
@@ -135,6 +137,19 @@ node scripts/fake-webhook.js
 ```
 Both scripts use dummy `1555000xxxx` test numbers and clean up their temporary rows automatically.
 
+**Live Cloud API mocked-fetch tests (no real calls to Meta):**
+```powershell
+cd d:\wpautomation\backend
+node scripts/test-live-mock.js
+```
+
+**Send a `hello_world` (`en_US`) test message to `TEST_RECIPIENT`:**
+```powershell
+cd d:\wpautomation\backend
+node scripts/send-test.js
+```
+*(Uses `DRY_RUN` from `backend/.env`; keep `DRY_RUN=true` for dry-run verification or set `DRY_RUN=false` with valid Meta credentials for a real test.)*
+
 ---
 
 ## 5. ngrok & Meta Webhook Setup
@@ -188,22 +203,21 @@ Submit the template and wait for Meta approval before live sending.
 
 ## 7. Checklist: Switching from `DRY_RUN=true` to Real Testing
 
-> **Important:** In the current MVP (`backend/services/whatsappService.js`), `sendTemplateMessage`, `sendFlow`, and `sendTextMessage` intentionally throw an error when `DRY_RUN` is not `true` so no accidental live API calls are made. Before switching `DRY_RUN=false`, implement the live `fetch` calls to `https://graph.facebook.com/${WHATSAPP_API_VERSION}/${WHATSAPP_PHONE_NUMBER_ID}/messages` in `backend/services/whatsappService.js`.
+`backend/services/whatsappService.js` implements live WhatsApp Cloud API `POST https://graph.facebook.com/{WHATSAPP_API_VERSION}/{WHATSAPP_PHONE_NUMBER_ID}/messages` calls for template, interactive Flow, and text messages when `DRY_RUN=false`, with request timeouts (no automatic resend on timeout) and safe error propagation for `message_log` retries.
 
 Use this checklist before enabling real WhatsApp Cloud API traffic:
 
-- [ ] **Live Cloud API transport implemented** in `backend/services/whatsappService.js` using `WHATSAPP_API_VERSION`, `WHATSAPP_PHONE_NUMBER_ID`, and `WHATSAPP_ACCESS_TOKEN`.
 - [ ] **Real Meta credentials populated** in `backend/.env`:
   - `WHATSAPP_PHONE_NUMBER_ID`
   - `WHATSAPP_ACCESS_TOKEN` (non-expired System User token with `whatsapp_business_messaging`)
   - `WHATSAPP_VERIFY_TOKEN`
   - `WHATSAPP_APP_SECRET`
   - `FLOW_ID`
-- [ ] **`lead_reactivation` template approved** in WhatsApp Manager with `YES` / `NO` quick-reply buttons.
+- [ ] **`lead_reactivation` template approved** in WhatsApp Manager with `YES` / `NO` quick-reply buttons (and `hello_world` `en_US` available for `scripts/send-test.js`).
 - [ ] **WhatsApp Flow created** from `backend/flows/flow.json` (`FLOW_DRAFT=true` for draft testing, or published + `FLOW_DRAFT=false`).
 - [ ] **Webhook reachable over HTTPS** (ngrok or deployed domain) and verified in Meta App Dashboard with `messages` field subscribed.
 - [ ] **Strong `DASHBOARD_PASSWORD`** set in `backend/.env` (`NODE_ENV=production` if served over HTTPS).
-- [ ] **Test phone number allowlisted** (if using a Meta test/sandbox number) and verified with a single test lead before bulk sending.
+- [ ] **Test phone number allowlisted** (if using a Meta test/sandbox number) and verified with `node scripts/send-test.js` (`TEST_RECIPIENT`) before bulk sending.
 - [ ] **Set `DRY_RUN=false`** in `backend/.env` and restart the server.
 
 ---
@@ -219,4 +233,5 @@ Use this checklist before enabling real WhatsApp Cloud API traffic:
 | `POST /api/leads` or `/campaign` returns `403 Invalid CSRF token` | Missing/stale `X-CSRF-Token` header | Reload the dashboard or re-login via `/api/auth/login` |
 | `429 Too many failed login attempts` | 5+ failed logins from the same IP within 15 minutes | Wait for the `Retry-After` window (up to 15 min) or restart the server |
 | `POST /api/leads/:id/reset` returns `403` | Lead previously sent `STOP` (`opted_out`) | Expected behavior: opt-outs are permanent and cannot be reset |
-| Live sends throw `Live WhatsApp Cloud API calls are disabled...` | `DRY_RUN` is `false` while `whatsappService.js` is in MVP stub mode | Keep `DRY_RUN=true` for dry-run testing, or implement live Graph API `fetch` calls in `whatsappService.js` |
+| `Missing required WhatsApp Cloud API setting(s)...` | `DRY_RUN=false` with empty `WHATSAPP_PHONE_NUMBER_ID` or `WHATSAPP_ACCESS_TOKEN` | Fill in the missing variables in `backend/.env` or switch back to `DRY_RUN=true` |
+| `REQUEST_TIMEOUT` on live send | Meta Cloud API did not respond within `WHATSAPP_REQUEST_TIMEOUT_MS` | Check network/Meta status; the app intentionally does not auto-retry timeouts because Meta may have accepted the message |
