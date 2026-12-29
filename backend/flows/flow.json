@@ -1,0 +1,55 @@
+{
+  "version": "7.3",
+  "screens": [
+    {
+      "id": "CATEGORIES",
+      "title": "Select Categories",
+      "terminal": true,
+      "success": true,
+      "data": {},
+      "layout": {
+        "type": "SingleColumnLayout",
+        "children": [
+          {
+            "type": "TextHeading",
+            "text": "Which categories are you interested in?"
+          },
+          {
+            "type": "CheckboxGroup",
+            "name": "categories",
+            "label": "Categories",
+            "required": true,
+            "data-source": [
+              {
+                "id": "all",
+                "title": "All Categories"
+              },
+              {
+                "id": "a",
+                "title": "Category A"
+              },
+              {
+                "id": "b",
+                "title": "Category B"
+              },
+              {
+                "id": "c",
+                "title": "Category C"
+              }
+            ]
+          },
+          {
+            "type": "Footer",
+            "label": "Submit",
+            "on-click-action": {
+              "name": "complete",
+              "payload": {
+                "categories": "${form.categories}"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

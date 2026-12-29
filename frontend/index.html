@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Lead Reactivation Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title-wrap">
+        <h1>WhatsApp Lead Reactivation</h1>
+        <span id="dry-run-badge" class="badge-dry-run hidden">DRY RUN</span>
+      </div>
+      <div class="row">
+        <span id="user-label" style="font-size: 0.9rem; color: #4b5563;"></span>
+        <button id="campaign-btn" type="button">Send Campaign</button>
+        <button id="logout-btn" type="button" class="secondary">Logout</button>
+      </div>
+    </div>
+
+    <div id="status-counts" class="stats-grid"></div>
+
+    <div class="card">
+      <h2 style="margin: 0 0 10px 0; font-size: 1rem;">Add Lead</h2>
+      <form id="add-lead-form" class="row">
+        <input type="text" id="lead-name" placeholder="Full Name" required maxlength="150" />
+        <input type="text" id="lead-phone" placeholder="Phone (e.g. +1 555 000 1234)" required />
+        <button type="submit">Add Lead</button>
+      </form>
+      <div id="action-message" style="margin-top: 8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom: 12px; justify-content: space-between;">
+        <div class="row">
+          <input type="text" id="search-input" placeholder="Search name or phone..." />
+          <select id="status-filter">
+            <option value="">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="sent">Sent</option>
+            <option value="interested">Interested</option>
+            <option value="submitted">Submitted</option>
+            <option value="not_interested">Not Interested</option>
+            <option value="opted_out">Opted Out</option>
+          </select>
+          <button id="filter-btn" type="button" class="secondary">Apply</button>
+        </div>
+        <button id="refresh-btn" type="button" class="secondary">Refresh</button>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Opted In</th>
+              <th>Categories</th>
+              <th>Delivery Status</th>
+              <th>Error</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="leads-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <span id="pagination-info" style="font-size: 0.85rem; color: #6b7280;"></span>
+        <div class="row">
+          <button id="prev-page-btn" type="button" class="secondary">Prev</button>
+          <button id="next-page-btn" type="button" class="secondary">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
