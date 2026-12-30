@@ -294,6 +294,10 @@ async function processWebhookPayload(payload, options = {}) {
             console.log(`Ignoring message ${waMessageId} from unknown number ${phone || 'unknown'}`);
             actions.ignored += 1;
           } else if (msg?.type === 'interactive' && msg.interactive?.type === 'nfm_reply') {
+            await pool.execute(
+              `UPDATE message_log SET reply_category = 'flow', reply_text = ? WHERE wa_message_id = ?`,
+              ['Flow submitted', waMessageId]
+            );
             const saved = await handleFlowReply(lead, msg, waMessageId, options);
             if (saved) {
               actions.submitted += 1;
@@ -302,6 +306,27 @@ async function processWebhookPayload(payload, options = {}) {
             }
           } else {
             const replyText = extractNormalizedReply(msg);
+            const rawReplyText =
+              msg?.type === 'text'
+                ? msg.text?.body
+                : msg?.type === 'button'
+                  ? msg.button?.text || msg.button?.payload
+                  : msg?.type === 'interactive' && msg.interactive?.type === 'button_reply'
+                    ? msg.interactive.button_reply?.title || msg.interactive.button_reply?.id
+                    : null;
+            const replyCategory =
+              replyText === 'yes'
+                ? 'yes'
+                : replyText === 'no'
+                  ? 'no'
+                  : replyText === 'stop'
+                    ? 'stop'
+                    : 'other';
+
+            await pool.execute(
+              `UPDATE message_log SET reply_category = ?, reply_text = ? WHERE wa_message_id = ?`,
+              [replyCategory, rawReplyText ? String(rawReplyText).slice(0, 500) : null, waMessageId]
+            );
 
             if (replyText === 'stop') {
               await pool.execute(

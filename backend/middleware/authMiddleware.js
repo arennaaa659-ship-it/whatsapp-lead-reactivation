@@ -35,6 +35,23 @@ function safeEqual(a, b) {
   return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
 }
 
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `scrypt$${salt}$${derived}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (typeof password !== 'string' || typeof storedHash !== 'string') return false;
+  const parts = storedHash.split('$');
+  if (parts.length !== 3 || parts[0] !== 'scrypt') return false;
+  const [, salt, expectedHex] = parts;
+  if (!salt || !expectedHex) return false;
+  const actualBuf = crypto.scryptSync(password, salt, 64);
+  const expectedBuf = Buffer.from(expectedHex, 'hex');
+  return actualBuf.length === expectedBuf.length && crypto.timingSafeEqual(actualBuf, expectedBuf);
+}
+
 function getSessionFromRequest(req) {
   const cookies = parseCookies(req.headers.cookie);
   const sid = cookies[SESSION_COOKIE_NAME];
@@ -51,11 +68,13 @@ function getSessionFromRequest(req) {
   return { sid, ...session };
 }
 
-function createSession(username) {
+function createSession(username, userId = null, role = 'agent') {
   const sid = crypto.randomBytes(32).toString('hex');
   const csrfToken = crypto.randomBytes(24).toString('hex');
   const session = {
     user: username,
+    userId,
+    role,
     csrfToken,
     expiresAt: Date.now() + SESSION_TTL_MS
   };
@@ -151,6 +170,8 @@ module.exports = {
   SESSION_COOKIE_NAME,
   SESSION_TTL_MS,
   safeEqual,
+  hashPassword,
+  verifyPassword,
   getSessionFromRequest,
   createSession,
   destroySession,

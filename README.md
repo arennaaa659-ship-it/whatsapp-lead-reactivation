@@ -94,9 +94,11 @@ If you imported an older schema before Modules 4–6, apply the migrations in or
 ```powershell
 C:\xampp\mysql\bin\mysql.exe -u root -p < d:\wpautomation\database\migrations\001_add_flow_token_and_submitted_status.sql
 C:\xampp\mysql\bin\mysql.exe -u root -p < d:\wpautomation\database\migrations\002_add_reliability_columns.sql
+C:\xampp\mysql\bin\mysql.exe -u root -p < d:\wpautomation\database\migrations\003_add_users_table.sql
 ```
 - `001_add_flow_token_and_submitted_status.sql` — adds `'submitted'` to `leads.status` enum and `leads.flow_token`
 - `002_add_reliability_columns.sql` — adds `leads.claim_token` (with index) and `message_log.error_code` / `message_log.processed_at`
+- `003_add_users_table.sql` — adds the `users` table (`username`, `password_hash`) for dashboard authentication
 
 ---
 
@@ -174,11 +176,11 @@ To receive real webhooks from Meta on your local machine:
 
 ---
 
-## 6. Creating the `lead_reactivation` Template & WhatsApp Flow
+## 6. Creating the `lead_reactivation_v2` Template & WhatsApp Flow
 
-### A. Create the `lead_reactivation` Message Template
+### A. Create the `lead_reactivation_v2` Message Template
 In **WhatsApp Manager → Account tools → Message templates → Create Template**:
-- **Name**: `lead_reactivation`
+- **Name**: `lead_reactivation_v2`
 - **Category**: Marketing (or Utility, per Meta review)
 - **Language**: English (`en` / `en_US`)
 - **Body**: Include a friendly reactivation prompt (e.g., `Hi {{1}}, are you still interested in our updates?`)
@@ -213,7 +215,7 @@ Use this checklist before enabling real WhatsApp Cloud API traffic:
   - `WHATSAPP_VERIFY_TOKEN`
   - `WHATSAPP_APP_SECRET`
   - `FLOW_ID`
-- [ ] **`lead_reactivation` template approved** in WhatsApp Manager with `YES` / `NO` quick-reply buttons (and `hello_world` `en_US` available for `scripts/send-test.js`).
+- [ ] **`lead_reactivation_v2` template approved** in WhatsApp Manager with `YES` / `NO` quick-reply buttons (and `hello_world` `en_US` available for `scripts/send-test.js`).
 - [ ] **WhatsApp Flow created** from `backend/flows/flow.json` (`FLOW_DRAFT=true` for draft testing, or published + `FLOW_DRAFT=false`).
 - [ ] **Webhook reachable over HTTPS** (ngrok or deployed domain) and verified in Meta App Dashboard with `messages` field subscribed.
 - [ ] **Strong `DASHBOARD_PASSWORD`** set in `backend/.env` (`NODE_ENV=production` if served over HTTPS).

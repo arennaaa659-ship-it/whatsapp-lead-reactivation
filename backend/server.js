@@ -6,6 +6,7 @@ const { pool, testConnection } = require('./config/database');
 const webhookRoutes = require('./routes/webhookRoutes');
 const authRoutes = require('./routes/authRoutes');
 const leadsRoutes = require('./routes/leads');
+const reportRoutes = require('./routes/reportRoutes');
 const {
   requireApiAuth,
   requirePageAuth,
@@ -76,6 +77,7 @@ app.use('/api/auth', authRoutes);
  * Protected API routes (session cookie + CSRF for state-changing requests).
  */
 app.use('/api/leads', requireApiAuth, requireCsrf, leadsRoutes);
+app.use('/api/reports', requireApiAuth, requireCsrf, reportRoutes);
 app.use('/api', requireApiAuth, (_req, res) => {
   res.status(404).json({ error: 'Not found' });
 });

@@ -126,8 +126,8 @@ async function postCloudApiMessage(payload, { timeoutMs: overrideTimeoutMs, fetc
 async function sendTemplateMessage({
   to,
   leadName = '',
-  templateName = 'lead_reactivation',
-  languageCode = 'en_US',
+  templateName = 'lead_reactivation_v2',
+  languageCode = 'en',
   components,
   simulateFailure = false,
   timeoutMs,

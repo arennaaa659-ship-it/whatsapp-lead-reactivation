@@ -161,10 +161,11 @@ async function addLead(req, res) {
       return res.status(400).json({ error: 'Phone number must contain 8 to 15 digits' });
     }
 
+    const userId = req.session?.userId || null;
     const [result] = await pool.execute(
-      `INSERT INTO leads (name, phone, opted_in, status)
-       VALUES (?, ?, TRUE, 'pending')`,
-      [rawName, phone]
+      `INSERT INTO leads (name, phone, opted_in, status, created_by, updated_by)
+       VALUES (?, ?, TRUE, 'pending', ?, ?)`,
+      [rawName, phone, userId, userId]
     );
 
     return res.status(201).json({
@@ -243,9 +244,67 @@ async function resetLead(req, res) {
   }
 }
 
+async function convertLead(req, res) {
+  const leadId = Number.parseInt(req.params.id, 10);
+  if (!Number.isInteger(leadId) || leadId <= 0) {
+    return res.status(400).json({ error: 'Invalid lead ID' });
+  }
+
+  const rawDate = typeof req.body?.converted_at === 'string' ? req.body.converted_at.trim() : '';
+  const note = typeof req.body?.note === 'string' ? req.body.note.trim() : '';
+
+  if (note.length > 1000) {
+    return res.status(400).json({ error: 'Conversion note must be 1000 characters or fewer' });
+  }
+
+  let convertedAtSql = null;
+  if (rawDate) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+      convertedAtSql = `${rawDate} 00:00:00`;
+    } else {
+      const parsed = new Date(rawDate);
+      if (Number.isNaN(parsed.getTime())) {
+        return res.status(400).json({ error: 'Invalid conversion date (use YYYY-MM-DD)' });
+      }
+      convertedAtSql = parsed.toISOString().slice(0, 19).replace('T', ' ');
+    }
+  } else {
+    convertedAtSql = new Date().toISOString().slice(0, 19).replace('T', ' ');
+  }
+
+  try {
+    const userId = req.session?.userId || null;
+    const [existing] = await pool.execute(
+      'SELECT id, name FROM leads WHERE id = ? LIMIT 1',
+      [leadId]
+    );
+    if (existing.length === 0) {
+      return res.status(404).json({ error: 'Lead not found' });
+    }
+
+    await pool.execute(
+      `UPDATE leads
+       SET converted_at = ?, converted_by = ?, converted_note = ?, updated_by = ?
+       WHERE id = ?`,
+      [convertedAtSql, userId, note || null, userId, leadId]
+    );
+
+    return res.status(200).json({
+      ok: true,
+      id: leadId,
+      converted_at: convertedAtSql,
+      converted_note: note || null
+    });
+  } catch (err) {
+    console.error('Error converting lead:', err.code || err.message);
+    return res.status(500).json({ error: 'Failed to mark lead as converted' });
+  }
+}
+
 module.exports = {
   listLeads,
   addLead,
   triggerCampaign,
-  resetLead
+  resetLead,
+  convertLead
 };

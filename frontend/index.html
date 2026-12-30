@@ -33,37 +33,93 @@
     </div>
 
     <div class="card">
+      <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+        <h2 style="margin: 0; font-size: 1rem;">Excel / CSV Lead Import</h2>
+        <div class="row">
+          <button id="download-template-btn" type="button" class="secondary sm">Download Sample Template (.xlsx)</button>
+          <button id="toggle-history-btn" type="button" class="secondary sm">Import History</button>
+        </div>
+      </div>
+      <form id="import-preview-form" class="row">
+        <input type="file" id="import-file-input" accept=".xlsx,.csv" required />
+        <button type="submit">Preview Import</button>
+      </form>
+      <div id="import-message" style="margin-top: 8px;"></div>
+
+      <div id="import-preview-box" class="hidden" style="margin-top: 12px;">
+        <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+          <span id="import-preview-summary" style="font-weight: 600; font-size: 0.9rem;"></span>
+          <div class="row">
+            <button id="confirm-import-btn" type="button">Confirm &amp; Save New Leads</button>
+            <button id="cancel-import-btn" type="button" class="secondary">Cancel</button>
+          </div>
+        </div>
+        <div style="overflow-x: auto; max-height: 280px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Name</th>
+                <th>Raw Phone</th>
+                <th>Normalized</th>
+                <th>Opt-In</th>
+                <th>Segment</th>
+                <th>Status</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody id="import-preview-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="import-history-box" class="hidden" style="margin-top: 12px;">
+        <h3 style="margin: 0 0 8px 0; font-size: 0.95rem;">Import History</h3>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Batch</th>
+                <th>File</th>
+                <th>Date</th>
+                <th>User</th>
+                <th>Imported</th>
+                <th>Duplicates</th>
+                <th>Invalid</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="import-history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="section-tabs" class="tabs-bar"></div>
+
       <div class="row" style="margin-bottom: 12px; justify-content: space-between;">
         <div class="row">
-          <input type="text" id="search-input" placeholder="Search name or phone..." />
-          <select id="status-filter">
-            <option value="">All Statuses</option>
-            <option value="pending">Pending</option>
-            <option value="sent">Sent</option>
-            <option value="interested">Interested</option>
-            <option value="submitted">Submitted</option>
-            <option value="not_interested">Not Interested</option>
-            <option value="opted_out">Opted Out</option>
-          </select>
+          <input type="text" id="search-input" placeholder="Search..." />
+          <select id="sub-filter" class="hidden"></select>
+          <select id="batch-filter" class="hidden"></select>
+          <label style="font-size: 0.85rem; color: #4b5563;">
+            From <input type="date" id="date-from" />
+          </label>
+          <label style="font-size: 0.85rem; color: #4b5563;">
+            To <input type="date" id="date-to" />
+          </label>
           <button id="filter-btn" type="button" class="secondary">Apply</button>
         </div>
-        <button id="refresh-btn" type="button" class="secondary">Refresh</button>
+        <div class="row">
+          <button id="export-csv-btn" type="button" class="secondary">Export CSV</button>
+          <button id="refresh-btn" type="button" class="secondary">Refresh</button>
+        </div>
       </div>
 
       <div style="overflow-x: auto;">
         <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Phone</th>
-              <th>Status</th>
-              <th>Opted In</th>
-              <th>Categories</th>
-              <th>Delivery Status</th>
-              <th>Error</th>
-              <th>Action</th>
-            </tr>
-          </thead>
+          <thead id="report-thead"></thead>
           <tbody id="leads-tbody"></tbody>
         </table>
       </div>
@@ -77,6 +133,28 @@
       </div>
     </div>
   </div>
+
+  <div id="convert-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="margin: 0 0 12px 0;">Mark Lead Converted</h3>
+      <p id="convert-lead-label" style="margin: 0 0 10px 0; font-size: 0.9rem; color: #4b5563;"></p>
+      <form id="convert-form">
+        <div style="margin-bottom: 10px;">
+          <label style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Conversion Date</label>
+          <input type="date" id="convert-date" style="width: 100%;" required />
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label style="display: block; font-size: 0.85rem; margin-bottom: 4px;">Sale / Conversion Note</label>
+          <input type="text" id="convert-note" placeholder="Order / sale details..." maxlength="1000" style="width: 100%;" />
+        </div>
+        <div class="row" style="justify-content: flex-end;">
+          <button id="convert-cancel-btn" type="button" class="secondary">Cancel</button>
+          <button type="submit">Save Conversion</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="/app.js"></script>
 </body>
 </html>

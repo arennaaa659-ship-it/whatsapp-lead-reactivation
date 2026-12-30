@@ -52,7 +52,7 @@ async function run() {
 
     process.env.WHATSAPP_ACCESS_TOKEN = 'SECRET_TEST_TOKEN_DO_NOT_LOG';
 
-    // 2. Live template send (hello_world & lead_reactivation)
+    // 2. Live template send (hello_world & lead_reactivation_v2)
     const calls = [];
     const okFetch = async (url, init) => {
       calls.push({ url, init, body: JSON.parse(init.body) });
@@ -97,7 +97,7 @@ async function run() {
       fetchImpl: okFetch
     });
     assert.strictEqual(leadTplRes.messageId, 'wamid.live_mock_tpl_001');
-    assert.strictEqual(calls[1].body.template.name, 'lead_reactivation');
+    assert.strictEqual(calls[1].body.template.name, 'lead_reactivation_v2');
     assert.deepStrictEqual(calls[1].body.template.components, [
       { type: 'body', parameters: [{ type: 'text', text: 'Alice' }] }
     ]);

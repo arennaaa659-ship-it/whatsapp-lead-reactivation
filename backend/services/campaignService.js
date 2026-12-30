@@ -3,7 +3,7 @@ const { pool } = require('../config/database');
 const { sendTemplateMessage } = require('./whatsappService');
 
 /**
- * Sends the lead_reactivation template to opted-in pending leads.
+ * Sends the lead_reactivation_v2 template to opted-in pending leads.
  * Uses atomic claim_token locking so concurrent runs never message the same lead twice.
  * Failed sends are logged and left pending for safe retry.
  * @param {{ failPhones?: string[] }} [options]

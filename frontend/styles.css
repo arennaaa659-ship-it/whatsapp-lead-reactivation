@@ -133,6 +133,69 @@ button:disabled {
   cursor: not-allowed;
 }
 
+button.sm {
+  padding: 4px 8px;
+  font-size: 0.8rem;
+}
+
+.tabs-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 10px;
+}
+
+.tab-btn {
+  background: #f3f4f6;
+  color: #374151;
+  border-color: #d1d5db;
+  font-size: 0.85rem;
+  padding: 6px 12px;
+}
+
+.tab-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+.pill.converted,
+.pill.new {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.pill.duplicate {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.pill.invalid {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.modal-box {
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 20px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
